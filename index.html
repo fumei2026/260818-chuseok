@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[포트폴리오 데모] 비앤씨마켓 2026 추석 통합 기획전 (다중 슬라이더 &amp; 동적 탭 UI)</title>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+        }
+
+        /* 포트폴리오 상단 안내 바 */
+        .portfolio-demo-bar {
+            background-color: #222;
+            color: #fff;
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.5;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .portfolio-demo-bar span {
+            color: #ffd43b;
+            font-weight: bold;
+        }
+
+        /* 기획전 스타일 */
+        #event-planning-wrap{width:100%;margin:0 auto;overflow:hidden;font-family:'Pretendard',-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;color:#333;background:#fff}
+        #event-planning-wrap *{box-sizing:border-box;margin:0;padding:0}
+        #event-planning-wrap a{text-decoration:none;color:inherit}
+        #event-planning-wrap img{display:block;margin:0 auto;border:0}
+        #event-planning-wrap ul{list-style:none}
+
+        /* 1. 메인 배너 (#e4ded5) */
+        #event-planning-wrap .main-banner-wrap{width:100%;background:#e4ded5}
+        #event-planning-wrap .main-banner{width:100%;max-width:1090px;margin:0 auto}
+        #event-planning-wrap .main-banner img{width:100%;height:auto;max-height:399px;object-fit:cover}
+
+        /* 2. 네비게이션 탭 바 */
+        #event-planning-wrap .nav-tabs-wrap{width:100%;background:#691d19;border-top:1px solid rgba(255,255,255,0.15);border-bottom:1px solid rgba(255,255,255,0.15)}
+        #event-planning-wrap .nav-tabs{display:flex;justify-content:center;align-items:center;width:100%;max-width:1090px;margin:0 auto;height:52px}
+        #event-planning-wrap .nav-tabs a{display:inline-flex;justify-content:center;align-items:center;width:286px;height:27px;color:rgba(255,255,255,0.9);font-size:14px;font-weight:600;position:relative}
+        #event-planning-wrap .nav-tabs a:hover{color:#fff}
+        #event-planning-wrap .nav-tabs a:not(:last-child)::after{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);width:1px;height:14px;background:rgba(255,255,255,0.35)}
+
+        /* 3. 섹션 배너 배경색 */
+        #event-planning-wrap .sec-banner-wrap{width:100%}
+        #event-planning-wrap .sec-banner-wrap.best{background:#f4e5d3}
+        #event-planning-wrap .sec-banner-wrap.rec{background:#fffaee}
+        #event-planning-wrap .sec-banner-wrap.gift{background:#e2d0bf}
+        #event-planning-wrap .sec-banner-inner{width:100%;max-width:1900px;margin:0 auto}
+        #event-planning-wrap .sec-banner-inner img{width:100%;height:auto}
+        #event-planning-wrap .sec-banner-wrap.best .sec-banner-inner img{max-height:509px;object-fit:cover}
+        #event-planning-wrap .sec-banner-wrap.rec .sec-banner-inner img{max-height:309px;object-fit:cover}
+        #event-planning-wrap .sec-banner-wrap.gift .sec-banner-inner img{max-height:310px;object-fit:cover}
+
+        /* 섹션별 상품 영역 배경색 */
+        #event-planning-wrap .best-bg-wrap{width:100%;background-color:#f4e5d3;padding:40px 0 60px}
+        #event-planning-wrap .rec-bg-wrap{width:100%;background-color:#fffaee;padding:40px 0 60px}
+        #event-planning-wrap .gift-bg-wrap{width:100%;background-color:#e2d0bf;padding:40px 0 60px}
+
+        /* 슬라이더 공통 레이아웃 */
+        #event-planning-wrap .slider-wrap{position:relative;width:1090px;margin:0 auto}
+        #event-planning-wrap .slider-track{width:1000px;margin:0 auto;overflow:hidden}
+        #event-planning-wrap .slider-inner{display:flex;transition:transform 0.4s ease-in-out}
+        #event-planning-wrap .slide-page{display:flex;justify-content:space-between;width:1000px;min-width:1000px}
+
+        /* 롤링 화살표 버튼 */
+        #event-planning-wrap .slider-btn{position:absolute;top:140px;width:38px;height:38px;background:rgba(255,255,255,0.9);border:1px solid #ddd;border-radius:50%;cursor:pointer;display:flex;justify-content:center;align-items:center;font-size:18px;color:#691d19;box-shadow:0 2px 6px rgba(0,0,0,0.1);z-index:2;transition:0.2s}
+        #event-planning-wrap .slider-btn:hover{background:#691d19;border-color:#691d19;color:#fff}
+        #event-planning-wrap .slider-btn.prev{left:0}
+        #event-planning-wrap .slider-btn.next{right:0}
+
+        /* 상품 이미지 호버 모션 */
+        #event-planning-wrap .thumb{overflow:hidden;background:#f7f7f7}
+        #event-planning-wrap .thumb img{transition:transform 0.35s ease}
+        #event-planning-wrap a:hover .thumb img,
+        #event-planning-wrap .pd-card:hover .thumb img{transform:scale(1.05)}
+
+        /* 카드 규격 */
+        #event-planning-wrap .grid-best .pd-card{width:230px}
+        #event-planning-wrap .grid-best .thumb{width:230px;height:296px}
+        #event-planning-wrap .grid-best .thumb img{width:230px;height:296px;object-fit:cover}
+
+        #event-planning-wrap .grid-360 .pd-card{width:230px}
+        #event-planning-wrap .grid-360 .thumb{width:230px;height:299px}
+        #event-planning-wrap .grid-360 .thumb img{width:230px;height:299px;object-fit:cover}
+
+        /* GIFT 상품 영역 레이아웃 */
+        #event-planning-wrap .pd-cnt{width:1000px;margin:0 auto}
+        #event-planning-wrap .pd-grid{display:flex;justify-content:flex-start;gap:26px}
+        #event-planning-wrap .gift-desc{margin-top:10px;text-align:center;font-size:14px;line-height:1.4;color:#333;word-break:keep-all}
+
+        /* 장바구니 담기 버튼 */
+        #event-planning-wrap .cart-btn{width:100%;height:36px;margin:10px 0;background:#fff;border:1px solid #ddd;border-radius:4px;color:#333;font-size:13px;font-weight:500;cursor:pointer;display:flex;justify-content:center;align-items:center;transition:0.2s}
+        #event-planning-wrap .cart-btn:hover{border-color:#691d19;color:#691d19;background:#fffaf9}
+        #event-planning-wrap .item-info{text-align:left}
+        #event-planning-wrap .item-name{font-size:14px;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        #event-planning-wrap .price-wrap{display:flex;align-items:baseline;gap:6px}
+        #event-planning-wrap .del-price{font-size:12px;color:#999;text-decoration:line-through}
+        #event-planning-wrap .discount-rate{font-size:14px;font-weight:bold;color:#FA622F}
+        #event-planning-wrap .sale-price{font-size:15px;font-weight:bold;color:#333}
+
+        /* 하단 통합 버튼 (#3a000c 적용) */
+        #event-planning-wrap .more-view-wrap{text-align:center;margin-top:40px}
+        #event-planning-wrap .btn-more{
+            display:inline-flex;
+            justify-content:center;
+            align-items:center;
+            width:440px;
+            height:56px;
+            background-color:#3a000c;
+            border:none;
+            border-radius:6px;
+            font-size:16px;
+            font-weight:600;
+            color:#ffffff;
+            gap:8px;
+            box-shadow:0 3px 6px rgba(0,0,0,0.08);
+            transition:opacity 0.2s, transform 0.1s;
+        }
+        #event-planning-wrap .btn-more:hover{opacity:0.92}
+        #event-planning-wrap .btn-more:active{transform:scale(0.99)}
+        #event-planning-wrap .btn-more svg{width:8px;height:14px;stroke:#ffffff;stroke-width:2;fill:none}
+
+        /* GIFT 탭 버튼 (#ffffff 기본 -> 활성화/클릭 시 #3a000c) */
+        #event-planning-wrap .gift-tabs{display:flex;justify-content:center;gap:15px;margin-bottom:30px}
+        #event-planning-wrap .gift-tab-btn{width:233px;height:46px;background:#ffffff;border:1px solid #ddd;font-size:14px;font-weight:bold;color:#666;cursor:pointer;border-radius:4px;transition:0.2s}
+        #event-planning-wrap .gift-tab-btn.active{background:#3a000c;border-color:#3a000c;color:#ffffff}
+        #event-planning-wrap .gift-panel{display:none}
+        #event-planning-wrap .gift-panel.active{display:block}
+    </style>
+</head>
+<body>
+
+<!-- 포트폴리오 상단 안내 바 -->
+<div class="portfolio-demo-bar">
+    <strong>[Portfolio Demo]</strong> 2026 추석 통합 기획전 랜딩 페이지 (앵커 네비게이션 · 다중 상품 슬라이더 · 동적 GIFT 탭 전환)<br>
+    <span>* 좌우 화살표 롤링, GIFT 포장 카테고리 탭 전환, '담기' 버튼 장바구니 인터랙션을 직접 테스트할 수 있습니다.</span>
+</div>
+
+<!-- 기획전 영역 시작 -->
+<div id="event-planning-wrap">
+
+  <!-- 1. 메인 배너 -->
+  <div class="main-banner-wrap">
+    <div class="main-banner">
+      <img src="./2608_main_1900.png" alt="2026 추석 메인 배너">
+    </div>
+  </div>
+
+  <!-- 2. 네비게이션 탭 바 -->
+  <div class="nav-tabs-wrap">
+    <div class="nav-tabs">
+      <a href="#sec-best">BEST ITEM</a>
+      <a href="#sec-rec">RECOMMENDED</a>
+      <a href="#sec-gift">GIFT</a>
+    </div>
+  </div>
+
+  <!-- 3. BEST ITEM (12개 롤링 슬라이더 / 3페이지) -->
+  <div id="sec-best">
+    <div class="sec-banner-wrap best">
+      <div class="sec-banner-inner">
+        <img src="./2608_bestitem_1900.png" alt="BEST ITEM">
+      </div>
+    </div>
+    <div class="best-bg-wrap">
+      <div class="slider-wrap">
+        <button type="button" class="slider-btn prev" onclick="moveSlide('best', -1)" aria-label="이전 페이지">&lt;</button>
+        <button type="button" class="slider-btn next" onclick="moveSlide('best', 1)" aria-label="다음 페이지">&gt;</button>
+
+        <div class="slider-track">
+          <div class="slider-inner grid-best" id="bestSliderInner">
+
+            <!-- 1그룹 (1~4) -->
+            <div class="slide-page">
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=42032" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_1.png" alt="베스트1"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('[대두]통팥앙금 57M(1kg)', '4,190원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=42032" target="_blank" rel="noopener noreferrer"><p class="item-name">[대두]통팥앙금 57M(1kg)</p><div class="price-wrap"><span class="del-price">5,390원</span><span class="discount-rate">22%</span><span class="sale-price">4,190원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=17757" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_2.png" alt="베스트2"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('[대두]백옥앙금 55M(1kg)', '3,990원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=17757" target="_blank" rel="noopener noreferrer"><p class="item-name">[대두]백옥앙금 55M(1kg)</p><div class="price-wrap"><span class="del-price">4,900원</span><span class="discount-rate">19%</span><span class="sale-price">3,990원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47206" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_3.png" alt="베스트3"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('찹쌀모나카 깍지(약52개입)', '14,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47206" target="_blank" rel="noopener noreferrer"><p class="item-name">찹쌀모나카 깍지(약52개입)</p><div class="price-wrap"><span class="del-price">17,900원</span><span class="discount-rate">17%</span><span class="sale-price">14,900원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47571" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_4.png" alt="베스트4"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('핑크 찹쌀모나카 깍지(약52개입)', '14,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47571" target="_blank" rel="noopener noreferrer"><p class="item-name">핑크 찹쌀모나카 깍지(약52개입)</p><div class="price-wrap"><span class="del-price">17,900원</span><span class="discount-rate">17%</span><span class="sale-price">14,900원</span></div></a></div>
+              </div>
+            </div>
+
+            <!-- 2그룹 (5~8) -->
+            <div class="slide-page">
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=23031" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_5.png" alt="베스트5"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('[대두]고운앙금 55M(1kg)', '3,890원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=23031" target="_blank" rel="noopener noreferrer"><p class="item-name">[대두]고운앙금 55M(1kg)</p><div class="price-wrap"><span class="del-price">4,900원</span><span class="discount-rate">21%</span><span class="sale-price">3,890원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47186" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_6.png" alt="베스트6"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('[대두]춘설앙금 57H1(1kg)', '4,090원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47186" target="_blank" rel="noopener noreferrer"><p class="item-name">[대두]춘설앙금 57H1(1kg)</p><div class="price-wrap"><span class="del-price">5,390원</span><span class="discount-rate">24%</span><span class="sale-price">4,090원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=39442" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_7.png" alt="베스트7"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('알알이 오란다(250g)', '2,990원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=39442" target="_blank" rel="noopener noreferrer"><p class="item-name">알알이 오란다(250g)</p><div class="price-wrap"><span class="del-price">4,590원</span><span class="discount-rate">35%</span><span class="sale-price">2,990원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=43487" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_8.png" alt="베스트8"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('까불이 오란다(400g)', '4,590원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=43487" target="_blank" rel="noopener noreferrer"><p class="item-name">까불이 오란다(400g)</p><div class="price-wrap"><span class="del-price">5,900원</span><span class="discount-rate">22%</span><span class="sale-price">4,590원</span></div></a></div>
+              </div>
+            </div>
+
+            <!-- 3그룹 (9~12) -->
+            <div class="slide-page">
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=28687" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_9.png" alt="베스트9"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('[햇쌀마루] 우리쌀 찹쌀가루(1kg)', '7,990원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=28687" target="_blank" rel="noopener noreferrer"><p class="item-name">[햇쌀마루] 우리쌀 찹쌀가루(1kg)</p><div class="price-wrap"><span class="del-price">9,590원</span><span class="discount-rate">17%</span><span class="sale-price">7,990원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=28686" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_10.png" alt="베스트10"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('[햇쌀마루] 우리쌀 멥쌀가루(1kg)', '3,890원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=28686" target="_blank" rel="noopener noreferrer"><p class="item-name">[햇쌀마루] 우리쌀 멥쌀가루(1kg)</p><div class="price-wrap"><span class="del-price">4,990원</span><span class="discount-rate">22%</span><span class="sale-price">3,890원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=23405" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_11.png" alt="베스트11"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('[대두] 완두배기(500g)', '2,990원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=23405" target="_blank" rel="noopener noreferrer"><p class="item-name">[대두] 완두배기(500g)</p><div class="price-wrap"><span class="del-price">4,590원</span><span class="discount-rate">35%</span><span class="sale-price">2,990원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=23403" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_bestitem_360_12.png" alt="베스트12"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('[대두] 팥배기(500g)', '2,990원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=23403" target="_blank" rel="noopener noreferrer"><p class="item-name">[대두] 팥배기(500g)</p><div class="price-wrap"><span class="del-price">4,590원</span><span class="discount-rate">35%</span><span class="sale-price">2,990원</span></div></a></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- BEST 하단 베스트 아이템 모아보기 버튼 (#3a000c) -->
+      <div class="pd-cnt">
+        <div class="more-view-wrap">
+          <a href="https://www.bncmarket.com/shop/shopbrand.html?type=N&xcode=165&mcode=004" target="_blank" rel="noopener noreferrer" class="btn-more">
+            <span>베스트 아이템 모아보기</span>
+            <svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. RECOMMENDED (8개 롤링 슬라이더 / 2페이지) -->
+  <div id="sec-rec">
+    <div class="sec-banner-wrap rec">
+      <div class="sec-banner-inner">
+        <img src="./2608_recommended_1900.png" alt="RECOMMENDED">
+      </div>
+    </div>
+    <div class="rec-bg-wrap">
+      <div class="slider-wrap">
+        <button type="button" class="slider-btn prev" onclick="moveSlide('rec', -1)" aria-label="이전 페이지">&lt;</button>
+        <button type="button" class="slider-btn next" onclick="moveSlide('rec', 1)" aria-label="다음 페이지">&gt;</button>
+
+        <div class="slider-track">
+          <div class="slider-inner grid-360" id="recSliderInner">
+
+            <!-- 1그룹 (1~4) -->
+            <div class="slide-page">
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47199" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_recommended_360_1.png" alt="추천1"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('감자빵(생지/15개입)', '18,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47199" target="_blank" rel="noopener noreferrer"><p class="item-name">감자빵(생지/15개입)</p><div class="price-wrap"><span class="del-price">24,900원</span><span class="discount-rate">24%</span><span class="sale-price">18,900원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47200" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_recommended_360_2.png" alt="추천2"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('고구마빵(생지/15개입)', '17,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47200" target="_blank" rel="noopener noreferrer"><p class="item-name">고구마빵(생지/15개입)</p><div class="price-wrap"><span class="del-price">25,900원</span><span class="discount-rate">31%</span><span class="sale-price">17,900원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47204" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_recommended_360_3.png" alt="추천3"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('옥수수빵(생지/15개입)', '17,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47204" target="_blank" rel="noopener noreferrer"><p class="item-name">옥수수빵(생지/15개입)</p><div class="price-wrap"><span class="del-price">25,900원</span><span class="discount-rate">31%</span><span class="sale-price">17,900원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47201" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_recommended_360_4.png" alt="추천4"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('통밤빵(생지/15개입)', '17,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47201" target="_blank" rel="noopener noreferrer"><p class="item-name">통밤빵(생지/15개입)</p><div class="price-wrap"><span class="del-price">25,900원</span><span class="discount-rate">31%</span><span class="sale-price">17,900원</span></div></a></div>
+              </div>
+            </div>
+
+            <!-- 2그룹 (5~8) -->
+            <div class="slide-page">
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47202" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_recommended_360_5.png" alt="추천5"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('단호박빵(생지/15개입)', '17,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47202" target="_blank" rel="noopener noreferrer"><p class="item-name">단호박빵(생지/15개입)</p><div class="price-wrap"><span class="del-price">25,900원</span><span class="discount-rate">31%</span><span class="sale-price">17,900원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=48473" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_recommended_360_6.png" alt="추천6"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('커피콩빵 450g(40-45알)', '7,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=48473" target="_blank" rel="noopener noreferrer"><p class="item-name">커피콩빵 450g(40-45알)</p><div class="price-wrap"><span class="del-price">12,900원</span><span class="discount-rate">39%</span><span class="sale-price">7,900원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47151" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_recommended_360_7.png" alt="추천7"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('페스츄리 호두과자 오리지널(40입)', '21,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47151" target="_blank" rel="noopener noreferrer"><p class="item-name">페스츄리 호두과자 오리지널(40입)</p><div class="price-wrap"><span class="del-price">31,900원</span><span class="discount-rate">31%</span><span class="sale-price">21,900원</span></div></a></div>
+              </div>
+              <div class="pd-card">
+                <a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47152" target="_blank" rel="noopener noreferrer"><div class="thumb"><img src="./2608_recommended_360_8.png" alt="추천8"></div></a>
+                <button class="cart-btn" type="button" onclick="demoAddToCart('페스츄리 호두과자 달콤(40입)', '23,900원')">담기</button>
+                <div class="item-info"><a href="https://www.bncmarket.com/shop/shopdetail.html?branduid=47152" target="_blank" rel="noopener noreferrer"><p class="item-name">페스츄리 호두과자 달콤(40입)</p><div class="price-wrap"><span class="del-price">33,900원</span><span class="discount-rate">29%</span><span class="sale-price">23,900원</span></div></a></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- RECOMMENDED 하단 연휴 간식 보러가기 버튼 (#3a000c) -->
+      <div class="pd-cnt">
+        <div class="more-view-wrap">
+          <a href="https://www.bncmarket.com/shop/shopbrand.html?xcode=165&type=N&mcode=005" target="_blank" rel="noopener noreferrer" class="btn-more">
+            <span>연휴 간식 보러가기</span>
+            <svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. GIFT -->
+  <div id="sec-gift">
+    <div class="sec-banner-wrap gift">
+      <div class="sec-banner-inner">
+        <img src="./2608_gift_1900.png" alt="GIFT">
+      </div>
+    </div>
+    <div class="gift-bg-wrap">
+      <div class="pd-cnt">
+        <!-- GIFT 탭 버튼 (활성화 시 #3a000c) -->
+        <div class="gift-tabs">
+          <button type="button" class="gift-tab-btn active" onclick="eventGiftTab(0)">전통포장</button>
+          <button type="button" class="gift-tab-btn" onclick="eventGiftTab(1)">간단포장</button>
+          <button type="button" class="gift-tab-btn" onclick="eventGiftTab(2)">박스포장</button>
+        </div>
+
+        <!-- 패널 1 (전통포장 - 4개) -->
+        <div class="gift-panel active" id="gift-panel-0">
+          <div class="pd-grid grid-360">
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_1.png" alt="기프트1"></div>
+              <p class="gift-desc">고급스러운 전통 보자기 포장</p>
+            </div>
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_2.png" alt="기프트2"></div>
+              <p class="gift-desc">정갈한 멋을 더하는 전통 노리개</p>
+            </div>
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_3.png" alt="기프트3"></div>
+              <p class="gift-desc">단아한 무드의 명절 패키지</p>
+            </div>
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_4.png" alt="기프트4"></div>
+              <p class="gift-desc">고품격 프리미엄 선물세트 박스</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 패널 2 (간단포장 - 4개) -->
+        <div class="gift-panel" id="gift-panel-1">
+          <div class="pd-grid grid-360">
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_5.png" alt="기프트5"></div>
+              <p class="gift-desc">간편하게 밀봉하는 틴타이 봉투</p>
+            </div>
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_6.png" alt="기프트6"></div>
+              <p class="gift-desc">무지로 깔끔한 크라프트 창봉투</p>
+            </div>
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_7.png" alt="기프트7"></div>
+              <p class="gift-desc">신선도를 오래 유지하는 실링 포장</p>
+            </div>
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_8.png" alt="기프트8"></div>
+              <p class="gift-desc">디저트를 깔끔하게 담는 개별 OPP</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 패널 3 (디저트박스 - 4개) -->
+        <div class="gift-panel" id="gift-panel-2">
+          <div class="pd-grid grid-360">
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_9.png" alt="기프트9"></div>
+              <p class="gift-desc">구황작물빵 전용 박스</p>
+            </div>
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_10.png" alt="기프트10"></div>
+              <p class="gift-desc">구움과자용 디저트 박스</p>
+            </div>
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_11.png" alt="기프트11"></div>
+              <p class="gift-desc">프리미엄 고급 포장 박스</p>
+            </div>
+            <div class="pd-card">
+              <div class="thumb"><img src="./2608_gift_360_12.png" alt="기프트12"></div>
+              <p class="gift-desc">비주얼 강조 투명 케이크 박스</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- GIFT 하단 관련 상품 보러가기 버튼 (#3a000c) -->
+        <div class="more-view-wrap">
+          <a href="https://www.bncmarket.com/shop/shopbrand.html?type=N&xcode=165&mcode=001" target="_blank" rel="noopener noreferrer" id="gift-more-link" class="btn-more">
+            <span>관련 상품 보러가기</span>
+            <svg viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 슬라이더 통합 상태 관리 (BEST: 3페이지, RECOMMENDED: 2페이지)
+    const sliderPages = {
+      best: 0,
+      rec: 0
+    };
+    const maxPages = {
+      best: 3,
+      rec: 2
+    };
+
+    function moveSlide(type, direction) {
+      sliderPages[type] += direction;
+      const total = maxPages[type];
+
+      if (sliderPages[type] < 0) {
+        sliderPages[type] = total - 1;
+      } else if (sliderPages[type] >= total) {
+        sliderPages[type] = 0;
+      }
+
+      const targetId = type === 'best' ? 'bestSliderInner' : 'recSliderInner';
+      const slider = document.getElementById(targetId);
+      if (slider) {
+        slider.style.transform = `translateX(-${sliderPages[type] * 1000}px)`;
+      }
+    }
+
+    // GIFT 탭별 이동 링크 URL 목록
+    const giftLinks = [
+      'https://www.bncmarket.com/shop/shopbrand.html?type=N&xcode=165&mcode=001', // 0: 전통포장
+      'https://www.bncmarket.com/shop/shopbrand.html?type=N&xcode=165&mcode=002', // 1: 간단포장
+      'https://www.bncmarket.com/shop/shopbrand.html?type=N&xcode=165&mcode=003'  // 2: 박스포장
+    ];
+
+    // GIFT 탭 전환 함수
+    function eventGiftTab(idx) {
+      const wrap = document.getElementById('event-planning-wrap');
+      const tabs = wrap.querySelectorAll('.gift-tab-btn');
+      const panels = wrap.querySelectorAll('.gift-panel');
+      const moreBtn = document.getElementById('gift-more-link');
+
+      tabs.forEach((tab, i) => tab.classList.toggle('active', i === idx));
+      panels.forEach((p, i) => p.classList.toggle('active', i === idx));
+
+      // 탭 전환 시 통합 버튼의 링크 갱신
+      if (moreBtn && giftLinks[idx]) {
+        moreBtn.href = giftLinks[idx];
+      }
+    }
+
+    // 포트폴리오 데모용 장바구니 담기 시연
+    function demoAddToCart(productName, price) {
+      alert('[포트폴리오 데모 - 장바구니 담기]\n\n선택 상품: ' + productName + '\n할인가: ' + price + '\n\n(실운영 메이크샵 환경에서는 viewdetail() 함수를 통해 즉시 장바구니 레이어 팝업으로 연결됩니다.)');
+    }
+  </script>
+</div>
+<!-- 기획전 영역 끝 -->
+
+</body>
+</html>
